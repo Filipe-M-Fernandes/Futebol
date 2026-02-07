@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sorteio de Times</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        h1 {
+            color: #667eea;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 25px;
+            font-size: 14px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            font-family: inherit;
+            resize: vertical;
+            min-height: 150px;
+            transition: border-color 0.3s;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .example {
+            background: #f5f5f5;
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 8px;
+            margin-bottom: 20px;
+            font-size: 13px;
+            color: #666;
+        }
+
+        button {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 15px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .results {
+            margin-top: 30px;
+            display: none;
+        }
+
+        .team {
+            margin-bottom: 25px;
+            padding: 20px;
+            border-radius: 12px;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .team1 {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .team2 {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        .team h2 {
+            color: white;
+            margin-bottom: 15px;
+            font-size: 22px;
+            text-align: center;
+        }
+
+        .player {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 12px 16px;
+            margin-bottom: 8px;
+            border-radius: 8px;
+            color: #333;
+            font-weight: 500;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .error {
+            background: #fee;
+            border: 2px solid #fcc;
+            color: #c33;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+            display: none;
+        }
+
+        .count {
+            text-align: center;
+            color: #666;
+            margin-top: 10px;
+            font-size: 14px;
+        }
+
+        .cadastro-section {
+            margin-top: 20px;
+            padding: 20px;
+            background: #fff8e1;
+            border: 2px solid #ffc107;
+            border-radius: 12px;
+            display: none;
+        }
+
+        .cadastro-section h3 {
+            color: #f57c00;
+            margin-bottom: 15px;
+        }
+
+        .jogador-cadastro {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+            padding: 10px;
+            background: white;
+            border-radius: 8px;
+            border: 1px solid #e0e0e0;
+        }
+
+        .jogador-cadastro label {
+            flex: 1;
+            margin: 0;
+            font-weight: 500;
+            color: #333;
+        }
+
+        .jogador-cadastro input {
+            width: 80px;
+            padding: 8px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 14px;
+            text-align: center;
+        }
+
+        .jogador-cadastro input:focus {
+            outline: none;
+            border-color: #ffc107;
+        }
+
+        .btn-salvar {
+            width: 100%;
+            padding: 12px;
+            background: #ffc107;
+            color: #333;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        .btn-salvar:hover {
+            background: #ffb300;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>⚽ Sorteio de Times</h1>
+        <p class="subtitle">Cole a lista dos jogadores e sorteie os times automaticamente</p>
+
+        <label for="playerList">Cole aqui a lista de jogadores:</label>
+        <textarea id="playerList" placeholder="Cole a lista aqui..."></textarea>
+        
+        <div class="example">
+            <strong>Exemplo:</strong><br>
+            1-Pablo<br>
+            2-Tiago<br>
+            3-Filipe<br>
+            4-Vitor
+        </div>
+
+        <button onclick="sortearTimes()">🎲 Sortear Times</button>
+
+        <div class="error" id="error"></div>
+
+        <div class="cadastro-section" id="cadastroSection">
+            <h3>📝 Cadastrar Notas dos Jogadores</h3>
+            <p style="margin-bottom: 15px; color: #666; font-size: 14px;">
+                Os jogadores abaixo não estão cadastrados. Informe a nota de cada um:
+            </p>
+            <div id="jogadoresCadastro"></div>
+            <button class="btn-salvar" onclick="salvarJogadores()">💾 Salvar e Sortear Times</button>
+        </div>
+
+        <div class="results" id="results">
+            <div class="team team1">
+                <h2>🔴 Time 1</h2>
+                <div id="team1Players"></div>
+            </div>
+
+            <div class="team team2">
+                <h2>🔵 Time 2</h2>
+                <div id="team2Players"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Função para buscar jogador na lista de pessoas
+        function buscarJogador(nome) {
+            return pessoas.find(p =>
+                p.nome.toLowerCase().trim() === nome.toLowerCase().trim()
+            );
+        }
+
+        // Função para calcular média do time
+        function calcularMedia(time) {
+            if (time.length === 0) return 0;
+            const soma = time.reduce((acc, jogador) => acc + jogador.nota, 0);
+            return soma / time.length;
+        }
+
+        // Função para balancear times por nota
+        function balancearTimes(jogadores) {
+            // Separar goleiros e jogadores de linha
+            const goleiros = jogadores.filter(j => j.ehGoleiro);
+            const jogadoresLinha = jogadores.filter(j => !j.ehGoleiro);
+
+            // Ordenar jogadores por nota (do maior para o menor)
+            jogadoresLinha.sort((a, b) => b.nota - a.nota);
+
+            const time1 = [];
+            const time2 = [];
+
+            // Distribuir goleiros - sempre 1 para cada time (os 2 primeiros da lista)
+            if (goleiros.length >= 2) {
+                time1.push(goleiros[0]);  // Primeiro goleiro no Time 1
+                time2.push(goleiros[1]);  // Segundo goleiro no Time 2
+            } else if (goleiros.length === 1) {
+                time1.push(goleiros[0]);
+            }
+
+            // Calcular quantos jogadores cada time deve ter no total
+            const totalJogadores = jogadores.length;
+            const jogadoresPorTime1 = Math.ceil(totalJogadores / 2);
+            const jogadoresPorTime2 = Math.floor(totalJogadores / 2);
+
+            // Calcular quantos jogadores de linha faltam para cada time
+            const linhaTime1 = jogadoresPorTime1 - time1.length;
+            const linhaTime2 = jogadoresPorTime2 - time2.length;
+
+            // Distribuir jogadores de linha balanceando média e respeitando limites
+            let contadorTime1 = 0;
+            let contadorTime2 = 0;
+
+            jogadoresLinha.forEach(jogador => {
+                const media1 = calcularMedia(time1);
+                const media2 = calcularMedia(time2);
+
+                const podeTime1 = contadorTime1 < linhaTime1;
+                const podeTime2 = contadorTime2 < linhaTime2;
+
+                // Se ambos os times podem receber, escolhe pelo que tem menor média
+                // Se apenas um pode receber, adiciona nele
+                if (podeTime1 && podeTime2) {
+                    if (media1 <= media2) {
+                        time1.push(jogador);
+                        contadorTime1++;
+                    } else {
+                        time2.push(jogador);
+                        contadorTime2++;
+                    }
+                } else if (podeTime1) {
+                    time1.push(jogador);
+                    contadorTime1++;
+                } else if (podeTime2) {
+                    time2.push(jogador);
+                    contadorTime2++;
+                }
+            });
+
+            return { time1, time2 };
+        }
+
+        function sortearTimes() {
+            const input = document.getElementById('playerList').value.trim();
+            const errorDiv = document.getElementById('error');
+            const resultsDiv = document.getElementById('results');
+            const cadastroSection = document.getElementById('cadastroSection');
+
+            // Limpar resultados anteriores
+            errorDiv.style.display = 'none';
+            resultsDiv.style.display = 'none';
+            cadastroSection.style.display = 'none';
+            errorDiv.textContent = '';
+
+            if (!input) {
+                errorDiv.textContent = '⚠️ Por favor, cole a lista de jogadores!';
+                errorDiv.style.display = 'block';
+                return;
+            }
+
+            // Extrair nomes da lista com suas posições
+            const lines = input.split('\n');
+            const nomesJogadores = [];
+
+            for (let line of lines) {
+                line = line.trim();
+                if (!line) continue;
+
+                const match = line.match(/^\d+[\s\.\-]*(.+)$/) || [null, line];
+                let name = match[1].trim();
+
+                if (name) {
+                    nomesJogadores.push(name);
+                }
+            }
+
+            if (nomesJogadores.length < 2) {
+                errorDiv.textContent = '⚠️ São necessários pelo menos 2 jogadores para sortear os times!';
+                errorDiv.style.display = 'block';
+                return;
+            }
+
+            // Buscar dados dos jogadores e validar
+            const jogadoresSemNota = [];
+            const jogadoresComNota = [];
+
+            nomesJogadores.forEach((nome, index) => {
+                const jogador = buscarJogador(nome);
+                if (!jogador) {
+                    jogadoresSemNota.push(nome);
+                } else {
+                    // Marcar os dois primeiros jogadores como goleiros
+                    const jogadorComPosicao = { ...jogador };
+                    if (index === 0 || index === 1) {
+                        jogadorComPosicao.ehGoleiro = true;
+                    }
+                    jogadoresComNota.push(jogadorComPosicao);
+                }
+            });
+
+            // Se houver jogadores sem nota, exibir formulário de cadastro
+            if (jogadoresSemNota.length > 0) {
+                exibirFormularioCadastro(jogadoresSemNota);
+                return;
+            }
+
+            // Balancear times
+            const { time1, time2 } = balancearTimes(jogadoresComNota);
+
+            // Exibir resultados
+            displayTeam('team1Players', time1);
+            displayTeam('team2Players', time2);
+
+            resultsDiv.style.display = 'block';
+        }
+
+        // Função para exibir formulário de cadastro
+        function exibirFormularioCadastro(jogadoresSemNota) {
+            const cadastroSection = document.getElementById('cadastroSection');
+            const container = document.getElementById('jogadoresCadastro');
+            container.innerHTML = '';
+
+            jogadoresSemNota.forEach(nome => {
+                const div = document.createElement('div');
+                div.className = 'jogador-cadastro';
+                div.innerHTML = `
+                    <label>${nome}</label>
+                    <input type="number"
+                           id="nota-${nome.replace(/\s+/g, '-')}"
+                           min="0"
+                           max="5"
+                           step="0.5"
+                           placeholder="0.0"
+                           value="3.0">
+                `;
+                container.appendChild(div);
+            });
+
+            cadastroSection.style.display = 'block';
+        }
+
+        // Função para salvar jogadores
+        function salvarJogadores() {
+            const container = document.getElementById('jogadoresCadastro');
+            const jogadoresInputs = container.querySelectorAll('.jogador-cadastro');
+
+            jogadoresInputs.forEach(div => {
+                const label = div.querySelector('label').textContent;
+                const input = div.querySelector('input');
+                const nota = parseFloat(input.value) || 3.0;
+
+                // Adicionar novo jogador à lista pessoas
+                const novoId = pessoas.length > 0 ? Math.max(...pessoas.map(p => p.id)) + 1 : 1;
+                pessoas.push({
+                    id: novoId,
+                    nome: label,
+                    nota: nota,
+                    ehGoleiro: false
+                });
+            });
+
+            // Após salvar, tentar sortear novamente
+            sortearTimes();
+        }
+
+        function displayTeam(elementId, players) {
+            const container = document.getElementById(elementId);
+            container.innerHTML = '';
+
+            players.forEach((player, index) => {
+                const div = document.createElement('div');
+                div.className = 'player';
+                const goleiroIcon = player.ehGoleiro ? '🧤 ' : '';
+                div.textContent = `${index + 1}. ${goleiroIcon}${player.nome}`;
+                container.appendChild(div);
+            });
+
+            // Calcular e exibir média do time
+            const media = calcularMedia(players);
+            const count = document.createElement('div');
+            count.className = 'count';
+            count.innerHTML = `<strong>Total: ${players.length} jogador${players.length !== 1 ? 'es' : ''}</strong>`;
+            container.appendChild(count);
+        }
+        const pessoas = [
+            { id: 1, nome: "Filipe", nota: 3.0, ehGoleiro: false },
+            { id: 2, nome: "Vitor", nota: 3.0, ehGoleiro: false },
+            { id: 3, nome: "Peter", nota: 4.0, ehGoleiro: false },
+            { id: 4, nome: "João F.", nota: 3.0, ehGoleiro: false },
+            { id: 5, nome: "Alex", nota: 3.5, ehGoleiro: false },
+            { id: 6, nome: "Dani", nota: 4.5, ehGoleiro: false },
+            { id: 7, nome: "Djulio", nota: 4.0, ehGoleiro: false },
+            { id: 8, nome: "Pablo K.", nota: 3.5, ehGoleiro: false },
+            { id: 9, nome: "Pablo", nota: 2.0, ehGoleiro: true },
+            { id: 10, nome: "Maicon", nota: 2.5, ehGoleiro: false },
+            { id: 11, nome: "João", nota: 2.5, ehGoleiro: false },
+            { id: 12, nome: "Tiago", nota: 3.0, ehGoleiro: true },
+            { id: 13, nome: "Schwaitza", nota: 3.0, ehGoleiro: false },
+            { id: 14, nome: "Alex S.", nota: 3.0, ehGoleiro: false },
+            { id: 15, nome: "Jaime", nota: 2.5, ehGoleiro: false },
+            { id: 16, nome: "Alessandro", nota: 1.5, ehGoleiro: false },
+            { id: 17, nome: "Jean", nota: 3.0, ehGoleiro: false },
+            { id: 18, nome: "Ph", nota: 3.0, ehGoleiro: false },
+            { id: 19, nome: "Marcelo", nota: 3.0, ehGoleiro: false },
+            { id: 20, nome: "Ivan", nota: 2.5, ehGoleiro: false },
+            { id: 21, nome: "Arthur", nota: 3.5, ehGoleiro: false}
+
+        ]
+
+        // Permitir sortear com Enter (Ctrl+Enter no textarea)
+        document.getElementById('playerList').addEventListener('keydown', function(e) {
+            if (e.ctrlKey && e.key === 'Enter') {
+                sortearTimes();
+            }
+        });
+    </script>
+</body>
+</html>
