@@ -226,6 +226,10 @@
             background: #ffb300;
         }
     </style>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
 </head>
 <body>
     <div class="container">
@@ -270,6 +274,119 @@
     </div>
 
     <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyBhnA-YSRp9blufayUN081CwNuWUkpvrlI",
+            authDomain: "futebol-quartas.firebaseapp.com",
+            projectId: "futebol-quartas",
+            storageBucket: "futebol-quartas.firebasestorage.app",
+            messagingSenderId: "1092150642591",
+            appId: "1:1092150642591:web:f404477752a628f0479faa",
+            measurementId: "G-S5JT988TQT"
+        };
+        
+
+        // Inicializar Firebase
+        let db;
+        let pessoas = []; // Cache local dos jogadores
+
+        // Tentar conectar ao Firebase
+        try {
+            firebase.initializeApp(firebaseConfig);
+            db = firebase.firestore();
+            console.log("✅ Firebase conectado!");
+            carregarJogadoresFirebase();
+        } catch (error) {
+            console.error("❌ Erro Firebase:", error);
+            carregarJogadoresLocal();
+        }
+
+        // Carregar jogadores do Firebase
+        async function carregarJogadoresFirebase() {
+            try {
+                const snapshot = await db.collection('jogadores').orderBy('nome').get();
+                pessoas = [];
+
+                snapshot.forEach(doc => {
+                    pessoas.push({
+                        firebaseId: doc.id,
+                        ...doc.data()
+                    });
+                });
+
+                // Se não houver jogadores, adiciona os padrões
+                if (pessoas.length === 0) {
+                    console.log("📝 Inicializando jogadores padrão...");
+                    await inicializarJogadoresPadrao();
+                } else {
+                    console.log(`✅ ${pessoas.length} jogadores carregados`);
+                }
+            } catch (error) {
+                console.error("❌ Erro ao carregar:", error);
+                carregarJogadoresLocal();
+            }
+        }
+
+        // Adicionar jogadores padrão no Firebase
+        async function inicializarJogadoresPadrao() {
+            const jogadoresPadrao = [
+                { nome: "Filipe", nota: 3.0, ehGoleiro: false },
+                { nome: "Vitor", nota: 3.0, ehGoleiro: false },
+                { nome: "Peter", nota: 4.0, ehGoleiro: false },
+                { nome: "João F.", nota: 3.0, ehGoleiro: false },
+                { nome: "Alex", nota: 3.5, ehGoleiro: false },
+                { nome: "Dani", nota: 4.5, ehGoleiro: false },
+                { nome: "Djulio", nota: 4.0, ehGoleiro: false },
+                { nome: "Pablo K.", nota: 3.5, ehGoleiro: false },
+                { nome: "Pablo", nota: 2.0, ehGoleiro: true },
+                { nome: "Maicon", nota: 2.5, ehGoleiro: false },
+                { nome: "João", nota: 2.5, ehGoleiro: false },
+                { nome: "Tiago", nota: 3.0, ehGoleiro: true },
+                { nome: "Schwaitza", nota: 3.0, ehGoleiro: false },
+                { nome: "Alex S.", nota: 3.0, ehGoleiro: false },
+                { nome: "Jaime", nota: 2.5, ehGoleiro: false },
+                { nome: "Alessandro", nota: 1.5, ehGoleiro: false },
+                { nome: "Jean", nota: 3.0, ehGoleiro: false },
+                { nome: "Ph", nota: 3.0, ehGoleiro: false },
+                { nome: "Marcelo", nota: 3.0, ehGoleiro: false },
+                { nome: "Ivan", nota: 2.5, ehGoleiro: false },
+                { nome: "Arthur", nota: 3.5, ehGoleiro: false }
+            ];
+
+            for (const jogador of jogadoresPadrao) {
+                await db.collection('jogadores').add(jogador);
+            }
+
+            await carregarJogadoresFirebase();
+        }
+
+        // Fallback: lista local se Firebase falhar
+        function carregarJogadoresLocal() {
+            pessoas = [
+                { id: 1, nome: "Filipe", nota: 3.0, ehGoleiro: false },
+                { id: 2, nome: "Vitor", nota: 3.0, ehGoleiro: false },
+                { id: 3, nome: "Peter", nota: 4.0, ehGoleiro: false },
+                { id: 4, nome: "João F.", nota: 3.0, ehGoleiro: false },
+                { id: 5, nome: "Alex", nota: 3.5, ehGoleiro: false },
+                { id: 6, nome: "Dani", nota: 4.5, ehGoleiro: false },
+                { id: 7, nome: "Djulio", nota: 4.0, ehGoleiro: false },
+                { id: 8, nome: "Pablo K.", nota: 3.5, ehGoleiro: false },
+                { id: 9, nome: "Pablo", nota: 2.0, ehGoleiro: true },
+                { id: 10, nome: "Maicon", nota: 2.5, ehGoleiro: false },
+                { id: 11, nome: "João", nota: 2.5, ehGoleiro: false },
+                { id: 12, nome: "Tiago", nota: 3.0, ehGoleiro: true },
+                { id: 13, nome: "Schwaitza", nota: 3.0, ehGoleiro: false },
+                { id: 14, nome: "Alex S.", nota: 3.0, ehGoleiro: false },
+                { id: 15, nome: "Jaime", nota: 2.5, ehGoleiro: false },
+                { id: 16, nome: "Alessandro", nota: 1.5, ehGoleiro: false },
+                { id: 17, nome: "Jean", nota: 3.0, ehGoleiro: false },
+                { id: 18, nome: "Ph", nota: 3.0, ehGoleiro: false },
+                { id: 19, nome: "Marcelo", nota: 3.0, ehGoleiro: false },
+                { id: 20, nome: "Ivan", nota: 2.5, ehGoleiro: false },
+                { id: 21, nome: "Arthur", nota: 3.5, ehGoleiro: false }
+            ];
+            console.log("⚠️ Usando lista local");
+        }
+
         // Função para buscar jogador na lista de pessoas
         function buscarJogador(nome) {
             return pessoas.find(p =>
@@ -352,7 +469,6 @@
             const resultsDiv = document.getElementById('results');
             const cadastroSection = document.getElementById('cadastroSection');
 
-            // Limpar resultados anteriores
             errorDiv.style.display = 'none';
             resultsDiv.style.display = 'none';
             cadastroSection.style.display = 'none';
@@ -364,7 +480,6 @@
                 return;
             }
 
-            // Extrair nomes da lista com suas posições
             const lines = input.split('\n');
             const nomesJogadores = [];
 
@@ -386,7 +501,6 @@
                 return;
             }
 
-            // Buscar dados dos jogadores e validar
             const jogadoresSemNota = [];
             const jogadoresComNota = [];
 
@@ -395,7 +509,6 @@
                 if (!jogador) {
                     jogadoresSemNota.push(nome);
                 } else {
-                    // Marcar os dois primeiros jogadores como goleiros
                     const jogadorComPosicao = { ...jogador };
                     if (index === 0 || index === 1) {
                         jogadorComPosicao.ehGoleiro = true;
@@ -404,23 +517,19 @@
                 }
             });
 
-            // Se houver jogadores sem nota, exibir formulário de cadastro
             if (jogadoresSemNota.length > 0) {
                 exibirFormularioCadastro(jogadoresSemNota);
                 return;
             }
 
-            // Balancear times
             const { time1, time2 } = balancearTimes(jogadoresComNota);
 
-            // Exibir resultados
             displayTeam('team1Players', time1);
             displayTeam('team2Players', time2);
 
             resultsDiv.style.display = 'block';
         }
 
-        // Função para exibir formulário de cadastro
         function exibirFormularioCadastro(jogadoresSemNota) {
             const cadastroSection = document.getElementById('cadastroSection');
             const container = document.getElementById('jogadoresCadastro');
@@ -445,27 +554,46 @@
             cadastroSection.style.display = 'block';
         }
 
-        // Função para salvar jogadores
-        function salvarJogadores() {
+        async function salvarJogadores() {
             const container = document.getElementById('jogadoresCadastro');
             const jogadoresInputs = container.querySelectorAll('.jogador-cadastro');
+
+            const promessas = [];
 
             jogadoresInputs.forEach(div => {
                 const label = div.querySelector('label').textContent;
                 const input = div.querySelector('input');
                 const nota = parseFloat(input.value) || 3.0;
 
-                // Adicionar novo jogador à lista pessoas
-                const novoId = pessoas.length > 0 ? Math.max(...pessoas.map(p => p.id)) + 1 : 1;
-                pessoas.push({
-                    id: novoId,
+                const novoJogador = {
                     nome: label,
                     nota: nota,
                     ehGoleiro: false
-                });
+                };
+
+                // Se Firebase está conectado, salva lá
+                if (db) {
+                    promessas.push(
+                        db.collection('jogadores').add(novoJogador)
+                            .then(() => console.log(`✅ ${label} salvo`))
+                            .catch(err => console.error(`❌ Erro:`, err))
+                    );
+                } else {
+                    // Fallback: adiciona localmente
+                    const novoId = pessoas.length > 0 ? Math.max(...pessoas.map(p => p.id || 0)) + 1 : 1;
+                    pessoas.push({
+                        id: novoId,
+                        ...novoJogador
+                    });
+                }
             });
 
-            // Após salvar, tentar sortear novamente
+            // Aguarda todos os salvamentos
+            if (promessas.length > 0) {
+                await Promise.all(promessas);
+                await carregarJogadoresFirebase();
+            }
+
             sortearTimes();
         }
 
@@ -481,37 +609,12 @@
                 container.appendChild(div);
             });
 
-            // Calcular e exibir média do time
             const media = calcularMedia(players);
             const count = document.createElement('div');
             count.className = 'count';
             count.innerHTML = `<strong>Total: ${players.length} jogador${players.length !== 1 ? 'es' : ''}</strong>`;
             container.appendChild(count);
         }
-        const pessoas = [
-            { id: 1, nome: "Filipe", nota: 3.0, ehGoleiro: false },
-            { id: 2, nome: "Vitor", nota: 3.0, ehGoleiro: false },
-            { id: 3, nome: "Peter", nota: 4.0, ehGoleiro: false },
-            { id: 4, nome: "João F.", nota: 3.0, ehGoleiro: false },
-            { id: 5, nome: "Alex", nota: 3.5, ehGoleiro: false },
-            { id: 6, nome: "Dani", nota: 4.5, ehGoleiro: false },
-            { id: 7, nome: "Djulio", nota: 4.0, ehGoleiro: false },
-            { id: 8, nome: "Pablo K.", nota: 3.5, ehGoleiro: false },
-            { id: 9, nome: "Pablo", nota: 2.0, ehGoleiro: true },
-            { id: 10, nome: "Maicon", nota: 2.5, ehGoleiro: false },
-            { id: 11, nome: "João", nota: 2.5, ehGoleiro: false },
-            { id: 12, nome: "Tiago", nota: 3.0, ehGoleiro: true },
-            { id: 13, nome: "Schwaitza", nota: 3.0, ehGoleiro: false },
-            { id: 14, nome: "Alex S.", nota: 3.0, ehGoleiro: false },
-            { id: 15, nome: "Jaime", nota: 2.5, ehGoleiro: false },
-            { id: 16, nome: "Alessandro", nota: 1.5, ehGoleiro: false },
-            { id: 17, nome: "Jean", nota: 3.0, ehGoleiro: false },
-            { id: 18, nome: "Ph", nota: 3.0, ehGoleiro: false },
-            { id: 19, nome: "Marcelo", nota: 3.0, ehGoleiro: false },
-            { id: 20, nome: "Ivan", nota: 2.5, ehGoleiro: false },
-            { id: 21, nome: "Arthur", nota: 3.5, ehGoleiro: false}
-
-        ]
 
         // Permitir sortear com Enter (Ctrl+Enter no textarea)
         document.getElementById('playerList').addEventListener('keydown', function(e) {
